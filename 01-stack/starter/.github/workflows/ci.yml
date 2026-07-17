@@ -1,0 +1,175 @@
+# CI / CD
+#
+# ⚠️ このファイルはリポジトリ内で「唯一、本番環境を直接操作するコード」であり、
+#    同時に「唯一、lint も typecheck も test も掛からないコード」です。
+#    前プロジェクトでは 22 行の初版が 3 件のリリース障害を生み、平均検知に 25 日かかりました。
+#    変更は「設定の微調整」ではなく「本番コードの変更」として扱ってください。
+#    → 04-reflection/INCIDENTS.md R-09
+#
+# このファイル内のコメントは、すべて実際に起きた事故の記録です。消さないでください。
+
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Build
+        run: npm run build
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    needs: check
+    runs-on: ubuntu-latest
+
+    # ⚠️ `environment:` は使わないこと。
+    #    GitHub Free では **private リポジトリの environment secrets は無視される**
+    #    ―― エラーにならず、空文字として解決される。
+    #    リポジトリを private 化した瞬間、全 deploy が静かに壊れる。
+    #    secrets は必ず **repository スコープ**に置く（全プランで動作する）。
+    #    → 04-reflection/INCIDENTS.md R-04
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+
+      # ───────────────────────────────────────────────────────────────
+      # 外部データソースの疎通確認（deploy を止めるゲート）
+      #
+      # ⚠️ 「変数が空でないか」のチェックでは不十分。
+      #    失効・ローテーション・打ち間違いした API キーは **値としては「ある」** ので素通りする。
+      #    そして 401 は CMS アダプタで握り潰されて mock にフォールバックし、
+      #    **CI は緑のまま、偽記事のサイトが本番に出る**（実際に約 50 日間発生した）。
+      #
+      #    キー失効こそ「CMS が突然死ぬ」最有力の原因であり、存在チェックでは検知できない。
+      #    → 必ず「実際に API を叩いて、返ってきたものを見る」。
+      #    → 04-reflection/PRINCIPLES.md P-1（設定ではなく成果物を検証する）
+      # ───────────────────────────────────────────────────────────────
+      - name: Verify CMS is reachable
+        env:
+          CMS_SERVICE_DOMAIN: ${{ secrets.CMS_SERVICE_DOMAIN }}
+          CMS_API_KEY: ${{ secrets.CMS_API_KEY }}
+        run: |
+          for name in CMS_SERVICE_DOMAIN CMS_API_KEY; do
+            if [ -z "${!name}" ]; then
+              echo "::error::$name is not set. Add it to the **repository** secrets (Settings → Secrets and variables → Actions). Note: environment secrets are silently ignored in private repos on GitHub Free."
+              exit 1
+            fi
+          done
+
+          url="https://${CMS_SERVICE_DOMAIN}.microcms.io/api/v1/${CMS_LIST_ENDPOINT:-articles}?limit=1&fields=id"
+          status=000
+          for attempt in 1 2 3; do
+            status=$(curl -sS -o "$RUNNER_TEMP/probe.json" -w '%{http_code}' \
+              -H "X-MICROCMS-API-KEY: ${CMS_API_KEY}" "$url" || echo 000)
+            case "$status" in
+              200) break ;;
+              401|403)
+                echo "::error::CMS rejected CMS_API_KEY (HTTP $status). The key is set but invalid or revoked. Reissue it and update the repository secret. Deploying now would bake mock content into the site."
+                exit 1 ;;
+              404)
+                echo "::error::CMS returned 404 for service domain '${CMS_SERVICE_DOMAIN}'. Check the domain and that the endpoint still exists."
+                exit 1 ;;
+              *)
+                echo "CMS probe ${attempt}/3 returned HTTP ${status}; retrying in 5s"
+                sleep 5 ;;
+            esac
+          done
+          if [ "$status" != "200" ]; then
+            echo "::error::CMS unreachable after 3 attempts (last HTTP ${status}). Refusing to deploy rather than ship mock content."
+            exit 1
+          fi
+
+          # 「疎通した」だけでは足りない。0 件なら空のサイトを公開してしまう。
+          total=$(jq -r '.totalCount // 0' "$RUNNER_TEMP/probe.json")
+          if [ "$total" -eq 0 ]; then
+            echo "::error::CMS returned 0 items. The build would publish an empty site. Publish at least one entry."
+            exit 1
+          fi
+          echo "CMS OK — totalCount=${total}"
+
+      # ───────────────────────────────────────────────────────────────
+      # ⚠️ NEXT_PUBLIC_* は **ビルド時に JS へインライン展開される**。
+      #    実行時（Worker）の secret として登録しても原理的に効かない
+      #    ―― リクエスト時点では既に値がバンドルに焼き込まれているため。
+      #    ビルドに渡す以外の方法はない。
+      #
+      #    前プロジェクトではドキュメント自体が「Worker の secret に設定」と書いており、
+      #    その通りにやって、canonical / OGP / sitemap / robots が全部
+      #    プレースホルダのまま本番に出た。**書き間違ったドキュメントは無いより危険。**
+      #    → 04-reflection/INCIDENTS.md R-02
+      #
+      #    URL は公開情報なので secret ではなく **variable** に置く。
+      #    そして「実際に焼き込まれる値」をログに出す（設定したつもりを潰すため）。
+      # ───────────────────────────────────────────────────────────────
+      - name: Report the site URL being baked in
+        env:
+          NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL }}
+        run: |
+          if [ -z "$NEXT_PUBLIC_SITE_URL" ]; then
+            echo "::warning::NEXT_PUBLIC_SITE_URL is not set; falling back to the built-in default in src/content/site.ts. canonical / OGP / sitemap will point at it."
+          else
+            echo "NEXT_PUBLIC_SITE_URL = $NEXT_PUBLIC_SITE_URL (overrides the default in src/content/site.ts)"
+          fi
+          # 公開直前にこの warning を error に変えると、うっかり公開を防げる。
+
+      # ⚠️ CMS 認証情報が無いままビルドすると、CMS アダプタが null を返し
+      #    mock コンテンツが HTML に焼き込まれたままデプロイされる。
+      #    **Worker 側の secret では直らない** ―― ビルド時 fetch が無いページは
+      #    Next が「恒久的に静的」と判断し（s-maxage=31536000）実行時に再生成しない。
+      - name: Build for Cloudflare
+        run: npm run cf:build
+        env:
+          CMS_SERVICE_DOMAIN: ${{ secrets.CMS_SERVICE_DOMAIN }}
+          CMS_API_KEY: ${{ secrets.CMS_API_KEY }}
+          NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL }}
+
+      # ───────────────────────────────────────────────────────────────
+      # ⚠️⚠️ `wrangler deploy` 単体は使わないこと。
+      #
+      #    素の `wrangler deploy` は worker.js と assets/ しか上げない。
+      #    ISR/SSG の生成物（.open-next/cache/<buildId>/*.cache）は R2 に入らない。
+      #
+      #    r2IncrementalCache を使っている場合、R2 がリクエスト時の真実の source になる。
+      #    ビルド産物が R2 に無い → 新しい buildId に対して R2 は空
+      #    → **「最初にアクセスした人の実行時レンダリング結果」が 1 時間 R2 に凍結される**
+      #    → ビルド時に焼いた本物のコンテンツはまるごと捨てられる。
+      #
+      #    `opennextjs-cloudflare deploy` は populateCache（.open-next/cache → R2）→
+      #    wrangler deploy の 2 段。ビルド産物を本番キャッシュの初期値にする。
+      #
+      #    ⚠️ CLOUDFLARE_API_TOKEN には **R2 の書き込み権限が必須**
+      #       （populateCache が R2 に put する）。トークン再発行時に落とすと事故が再発する。
+      #    → 04-reflection/INCIDENTS.md R-01
+      # ───────────────────────────────────────────────────────────────
+      - name: Deploy to Cloudflare Workers
+        run: npx opennextjs-cloudflare deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}

@@ -1,0 +1,129 @@
+@import "tailwindcss";
+
+/**
+ * Tailwind v4: tailwind.config.js は不要。トークンは @theme inline {} で定義する。
+ *
+ * ★ 2 層構造にする理由:
+ *   :root        … 生の値（デザインの source of truth）。内部専用の変数もここに置ける。
+ *   @theme inline… そのうち **Tailwind のクラスとして生やしたいものだけ**を再輸出。
+ *
+ *   → space / radius / font-size を @theme に入れなければ、Tailwind 標準の
+ *     スケール（p-4, rounded-lg, text-sm …）がそのまま使える。全部輸出すると標準が消える。
+ */
+
+:root {
+  /* ── 色（デザインツールのパレットをそのまま。出典をコメントに残す）───────── */
+  --color-canvas: #ffffff;
+  --color-ink: #111111;         /* 本文 */
+  --color-ink-soft: #333333;
+  --color-ink-muted: #666666;   /* 補助テキスト */
+  --color-line: #222222;
+  --color-line-subtle: #d9d9d9;
+  --color-surface: #f4f4f4;
+  --color-brand: #0071eb;
+  --color-brand-dark: #0058b8;
+  --color-brand-soft: #e8f3ff;
+  --color-accent: #ff3f31;
+
+  /* ── フォント ────────────────────────────────────────────────────── */
+  --font-sans-jp: "Zen Kaku Gothic New", "Noto Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif;
+  --font-display: "Futura", "Avenir Next", "Arial Black", var(--font-sans-jp);
+
+  /* ── レイアウト（@theme に出さない ＝ var() で直接使う）────────────────── */
+  --space-page-x: clamp(1.25rem, 2.78vw, 2.5rem);
+  --space-section-y: clamp(4rem, 8vw, 7.5rem);
+  --layout-header-height: 80px;
+  --layout-container: 72rem;
+
+  /* ── 影 ─────────────────────────────────────────────────────────── */
+  --shadow-card: 4px 6px 0 0 #000000;
+}
+
+/**
+ * ★ Tailwind クラスとして生やすものだけを再輸出。
+ *   末尾コメントに「生えるクラス名」を書いておくと、agent が推測でクラス名を作らなくなる。
+ *   → 04-reflection/REWORK.md W-07（存在しないクラス名を使った事故）
+ */
+@theme inline {
+  --color-background: var(--color-canvas);      /* bg-background */
+  --color-foreground: var(--color-ink);         /* text-foreground */
+  --color-ink: var(--color-ink);                /* text-ink */
+  --color-ink-soft: var(--color-ink-soft);      /* text-ink-soft */
+  --color-ink-muted: var(--color-ink-muted);    /* text-ink-muted */
+  --color-brand: var(--color-brand);            /* text-brand / bg-brand */
+  --color-brand-dark: var(--color-brand-dark);  /* text-brand-dark */
+  --color-brand-soft: var(--color-brand-soft);  /* bg-brand-soft */
+  --color-accent: var(--color-accent);          /* text-accent / bg-accent */
+  --color-line: var(--color-line);              /* border-line */
+  --color-line-subtle: var(--color-line-subtle);/* border-line-subtle */
+  --color-surface: var(--color-surface);        /* bg-surface */
+
+  --font-sans: var(--font-sans-jp);             /* font-sans */
+  --font-display: var(--font-display);          /* font-display */
+
+  --shadow-card: var(--shadow-card);            /* shadow-card */
+}
+
+/**
+ * ── ローカルフォント ──────────────────────────────────────────────────
+ *
+ * ⚠️ `next/font/google` は使わないこと（Turbopack と非互換で 500 になる）。
+ *    Google Fonts は layout.tsx の <head> の <link> で読む。
+ *    ローカルフォントはここで @font-face する。
+ *    → 04-reflection/INCIDENTS.md B-02
+ *
+ * ⚠️ .ttf ではなく **.woff2 に変換してから置くこと**（体感で数倍軽い）。
+ *    前プロジェクトは .ttf を 12 個そのまま置いていた ＝ 明確な無駄。
+ *
+ * @font-face { font-family: "Futura"; src: url("/fonts/Futura-Book.woff2") format("woff2");
+ *              font-weight: 400; font-style: normal; font-display: swap; }
+ */
+
+/* ── ベース ────────────────────────────────────────────────────────── */
+body {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans-jp);
+}
+
+/**
+ * ⚠️ Tailwind v4 の preflight は <button> の cursor を default にリセットする。
+ *    v3 から移行すると「ボタンにポインタが出ない」で必ず引っかかる。
+ *    ―― これは v4 移行で **誰でも踏む**ので、このファイルで一番汎用性が高い 3 行。
+ */
+button:not(:disabled),
+[role="button"]:not(:disabled) {
+  cursor: pointer;
+}
+
+/**
+ * ⚠️ 縦スクロールバーの有無でコンテンツ幅が変わらないようガターを常に確保する。
+ *    これが無いと、フィルタ結果数の増減でページ高さが変わり、スクロールバーが出入りして
+ *    100vw ベースのパディング経由で幅が ~15px 揺れる。
+ *    → タグの折り返し位置が「全部表示」と「絞り込み時」で変わる、という
+ *      原因の分かりにくいレイアウト崩れになる（実際に踏んだ）。
+ */
+html {
+  scrollbar-gutter: stable;
+}
+
+/* アクセシビリティ: フォーカスリングを消さない */
+:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 3px;
+}
+
+/**
+ * ⚠️ アニメーションを足したら、必ず prefers-reduced-motion で止めること。
+ *    **足した分を全部**書くこと ―― 前プロジェクトは 2 つあるうち 1 つを書き忘れていた
+ *   （＝実際の a11y バグ。テンプレート化のために読み直して初めて見つかった）。
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

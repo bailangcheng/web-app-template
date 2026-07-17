@@ -1,0 +1,45 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+
+	// 本番 Worker。main への push を CI がここへデプロイする。
+	// staging を触りたいときは `npx wrangler deploy --name <project>-staging`。
+	//
+	// ⚠️ ローカルから `npm run cf:deploy` を叩かないこと。
+	//    ローカル実行は .env.local を読むため、canonical に localhost:3000 が
+	//    焼き込まれた産物が本番に上がる（実際に発生）。
+	//    **本番へ出る道は「main への push（CI）」の一本だけにする。**
+	//    → 04-reflection/INCIDENTS.md R-05
+	"name": "PROJECT_NAME",
+
+	"main": ".open-next/worker.js",
+	"compatibility_date": "2026-04-20",
+	"compatibility_flags": ["nodejs_compat"],
+
+	"assets": {
+		"directory": ".open-next/assets",
+		"binding": "ASSETS"
+	},
+
+	// ⚠️ カスタムドメイン（routes）はここに書かない。
+	//    zone が pending（NS 未切替）のうちに routes を書くと **deploy 自体が落ちる**。
+	//    ドメインの紐付けは zone が active になってからダッシュボード/API で行う。
+	//    → 04-reflection/INCIDENTS.md R-06
+	//
+	//    補足: Workers のカスタムドメインは紐付けた時点で有効になる（NS 切替を待たない）。
+	//    先に紐付けておけば「NS が切り替わった瞬間に新サイトが公開される」状態にできる。
+	//    → 当日の作業は「確認」だけになる。
+
+	// ISR/SSG キャッシュの保存先。
+	// open-next.config.ts の r2IncrementalCache が env.NEXT_INC_CACHE_R2_BUCKET として参照する
+	//（このバインディング名は OpenNext 側で固定。変えると動かない）。
+	// 事前に `wrangler r2 bucket create <project>-cache` が必要。
+	//
+	// ⚠️ R2 の有効化には Cloudflare アカウントへの支払い方法登録が要る（無料枠内なら請求 $0）。
+	//    クライアント名義のアカウントの場合、ここが待ちになりやすい。**早めに依頼すること。**
+	"r2_buckets": [
+		{
+			"binding": "NEXT_INC_CACHE_R2_BUCKET",
+			"bucket_name": "PROJECT_NAME-cache"
+		}
+	]
+}
