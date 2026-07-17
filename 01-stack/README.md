@@ -1,7 +1,12 @@
 # 01 — 可复用资产 / Stack
 
-> 小型企业官网（コーポレートサイト）的一套完整技术栈 + 可直接复制的骨架代码。
+> 小型企业官网（コーポレートサイト）的一套完整技术栈 + **一个完整可运行的骨架站**。
 > **[starter/](starter/) 里的每一条注释都是一次真实事故的记录。别删。**
+
+> ✅ **[starter/](starter/) 是一个完整的、能跑的日本中小企业官网（占位内容）** ——
+> 不是伪代码。`npm run check`（lint+typecheck+build）通过，生成 27 个页面。
+> 12 个 UI 原语 + 6 个布局 + 20 个 section + 12 个路由页，PC/SP 规范、a11y、JSON-LD、
+> Server Action 表单齐全。**组件系统的地图见 [COMPONENTS.md](COMPONENTS.md)。**
 
 ## 先读这个：选型的第一问不是"用什么技术"
 
@@ -89,6 +94,7 @@ buildCommand: "npx next build --webpack",   // 只有打包时用 webpack，本�
 
 ## 骨架代码 [starter/](starter/)
 
+### 配置 / 基础设施（每条注释是一次事故）
 | 文件 | 价值 |
 |------|------|
 | ★ **[.github/workflows/ci.yml](starter/.github/workflows/ci.yml)** | **最高价值。** 带实际打 API 的探针 + 每个坑的注释 |
@@ -97,18 +103,27 @@ buildCommand: "npx next build --webpack",   // 只有打包时用 webpack，本�
 | [wrangler.jsonc](starter/wrangler.jsonc) | R2 绑定；为什么不写 routes |
 | [next.config.ts](starter/next.config.ts) | CSP / 安全头；为什么别用 301 |
 | [.env.example](starter/.env.example) | **build-time / runtime 对照表** |
-| [src/content/site.ts](starter/src/content/site.ts) | 单一 source of truth + 派生视图 |
-| [src/app/sitemap.ts](starter/src/app/sitemap.ts) | 去重、正规 URL |
-| [src/app/api/inquiry/route.ts](starter/src/app/api/inquiry/route.ts) | 多渠道邮件 + 转义 |
-| [src/app/globals.css](starter/src/app/globals.css) | Tailwind v4 token 两层结构 |
-| [package.json](starter/package.json) | `npm run check` |
+| [src/app/globals.css](starter/src/app/globals.css) | Tailwind v4 token 两层结构 + JP 排版 base |
+
+### 站点（完整可运行的 JP 官网）→ 详见 [COMPONENTS.md](COMPONENTS.md)
+| 部分 | 内容 |
+|------|------|
+| `src/content/` | 类型契约 (`types.ts`) + 单一 source of truth (`site.ts`) + 占位数据 |
+| `src/components/ui/` | 12 个原语（Container/Button/DefinitionList/Tag/TimeText/Breadcrumbs/…）|
+| `src/components/layout/` | Header（唯一的 PC/SP 分叉 + a11y 抽屉）/ Footer / SkipLink / BackToTop |
+| `src/components/sections/` | 20 个 section（1 功能 = 1 文件，单一响应式树）|
+| `src/app/` | 12 个路由 + 动态 `[slug]` + 表单 Server Action + sitemap/robots/manifest/OG |
 
 ### 用法
 ```bash
-npx create-next-app@latest <project> --ts --tailwind --app --no-src-dir=false
 cp -r 01-stack/starter/* <project>/
-# 然后把 PROJECT_NAME / SITE_NAME / example.com 全局替换掉
-grep -rn "PROJECT_NAME\|SITE_NAME\|SITE_TITLE\|example.com" <project>/
+cd <project> && npm install && npm run check   # 确认能跑（27 页）
+# 然后：
+# 1. src/content/*.ts 的占位数据 → 实数据（类型不变）
+# 2. globals.css 的 :root 颜色/字体（@theme 映射不动）
+# 3. public/images/ 占位 SVG → 实图；Logo.tsx → 实 logo
+# 4. 公司名/URL/联系方式集中在 src/content/site.ts 的 siteConfig
+grep -rn "PROJECT_NAME\|SITE_NAME\|例\|サンプル\|example.com" <project>/src
 ```
 
 ---

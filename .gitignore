@@ -1,11 +1,14 @@
-# 这是一个模板仓库，不是可运行的项目。
-# starter/ 下的文件是**供复制的骨架**，不在这里安装依赖。
+# 这是一个模板仓库。
+# 01-stack/starter/ 是一个**完整、可运行**的骨架（不是伪代码）——
+# 源码进仓库，构建产物和依赖不进。
 
 node_modules/
 .next/
 .open-next/
 .wrangler/
 dist/
+*.tsbuildinfo
+next-env.d.ts
 
 # 密钥绝不进仓库
 .env

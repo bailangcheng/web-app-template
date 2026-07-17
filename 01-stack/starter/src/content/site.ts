@@ -1,82 +1,83 @@
 /**
- * サイト定義の単一の source of truth。
+ * サイト全体の設定と、ナビ/フッターの単一 source of truth。
  *
- * ★ この「1 箇所に宣言 → 各ビューは派生させる」構造が、このスタックで一番効いた設計です。
- *   ページを 1 つ足すと、ルーティング・ナビ・フッター・sitemap が **同時に**繋がる。
- *
- *   staticPages ─┬─→ lib/page-registry.ts  → app/[...slug]/page.tsx の generateStaticParams
- *                ├─→ app/sitemap.ts
- *                ├─→ navigation（ヘッダー）
- *                └─→ footerColumns（フッター）
- *
- * ⚠️ ただし前プロジェクトではこのファイルが churn 第 2 位（9 回変更）だった。
- *    原因は **無関係な関心事が同居していた**こと（ナビ定義 + サイト設定 + コンテンツデータ）。
- *    さらに 57 日間、誰にも参照されない死んだ配列が紛れ込んでいて、
- *    「未対応の作業」に見え続けた。
- *    → 大きくなってきたら関心事ごとに分割すること。
- *    → 04-reflection/REWORK.md W-05
+ * ★ ナビ・フッターのリンクを足すのはここ 1 箇所。ヘッダーとフッターは同じ配列を読む。
+ *   （PC/SP でリンクを二重に手書きしない —— 前プロジェクトの最大の返工要因）
  */
-
-export type SiteSection = "company" | "service" | "recruit" | "legal";
-
-export type SitePage = {
-  href: string;
-  title: string;
-  eyebrow: string;
-  section: SiteSection;
-  summary: string;
-  /** ナビから外部 URL（別タブ）へ飛ばす場合。href はルーティング/sitemap 用に維持する。 */
-  externalHref?: string;
-};
-
-export type NavGroup = { label: string; href: string; eyebrow?: string; items?: SitePage[] };
-export type FooterLink = { title: string; href: string; external?: boolean; muted?: boolean };
-export type FooterNavGroup = { label: string; href: string; headingless?: boolean; items?: FooterLink[] };
+import type { FooterColumn, InquiryType, NavItem } from "./types";
 
 export const siteConfig = {
-  name: "SITE_NAME",
-  title: "SITE_TITLE",
-  description: "SITE_DESCRIPTION",
+  name: "株式会社サンプル",
+  nameEn: "SAMPLE Inc.",
+  title: "株式会社サンプル | 未来をかたちにする、ものづくりのパートナー",
+  description:
+    "株式会社サンプルは、〇〇の設計・製造・販売を通じて、お客様の課題解決に貢献する企業です。会社概要・事業内容・採用情報・お問い合わせはこちらから。",
+  catchCopy: "未来をかたちにする、ものづくりのパートナー。",
 
   /**
    * canonical / sitemap / OGP / robots が参照する本番 URL。
-   *
-   * ⚠️ apex と www のどちらが正かを **実測で**決めること。
-   *    現行サイトが apex → www に 301 しているなら **www 付きが正**。
-   *    揃えないと canonical が転送先と食い違う。
-   *
-   * ⚠️⚠️ `??` ではなく `||` を使うこと。
-   *    未設定の CI variable は **空文字**として渡ってくるため、`??` だと
-   *    url が "" になりフォールバックが効かず、sitemap の <loc> が空になる。
-   *
-   *    しかもこのバグは **変数を繋ぐまで発現しない** ―― 前プロジェクトでは
-   *    「変数が未接続だったから」という理由だけで 50 日間 `??` が正しく見えていた。
-   *    配線を先に直していたら、その瞬間に壊れた sitemap を公開していた。
-   *    → 04-reflection/INCIDENTS.md R-03 / R-10
+   * ⚠️ `??` ではなく `||`（未設定の CI variable は空文字で渡ってくる）。
+   *    apex/www のどちらが正かは実測で決める。→ 04-reflection/INCIDENTS.md R-03
    */
   url: process.env.NEXT_PUBLIC_SITE_URL || "https://example.com",
+
+  tel: "000-0000-0000",
+  telHref: "tel:00000000000",
+  businessHours: "平日 9:00–18:00",
+  address: "〒000-0000 東京都〇〇区〇〇1-2-3 サンプルビル4F",
+  email: "info@example.com",
 } as const;
 
-// ── ページ定義（ここに足すだけで、ルーティング/ナビ/sitemap が繋がる）─────────
-export const companyPages: SitePage[] = [
-  { href: "/company", title: "会社情報", eyebrow: "Company", section: "company", summary: "..." },
+/** ヘッダー主ナビ（PC 横並び / SP ドロワー 両方がこれを .map する）。 */
+export const headerNav: NavItem[] = [
+  { label: "会社概要", href: "/company" },
+  { label: "事業内容", href: "/business" },
+  { label: "お知らせ", href: "/news" },
+  { label: "採用情報", href: "/recruit" },
 ];
 
-export const servicePages: SitePage[] = [
-  { href: "/service", title: "サービス", eyebrow: "Service", section: "service", summary: "..." },
+/** フッターのサイトマップ列（ヘッダーと重複してもよいが定義は 1 箇所）。 */
+export const footerColumns: FooterColumn[] = [
+  {
+    heading: "会社案内",
+    headingHref: "/company",
+    links: [
+      { label: "会社概要", href: "/company" },
+      { label: "代表挨拶", href: "/company/message" },
+      { label: "経営理念", href: "/company/philosophy" },
+      { label: "沿革", href: "/company/history" },
+    ],
+  },
+  {
+    heading: "事業・サービス",
+    headingHref: "/business",
+    links: [
+      { label: "事業内容", href: "/business" },
+      { label: "デジタルソリューション", href: "/business/digital" },
+      { label: "プロダクト開発", href: "/business/product" },
+      { label: "コンサルティング", href: "/business/consulting" },
+    ],
+  },
+  {
+    heading: "採用・お知らせ",
+    links: [
+      { label: "採用情報", href: "/recruit" },
+      { label: "お知らせ", href: "/news" },
+      { label: "お問い合わせ", href: "/contact" },
+    ],
+  },
 ];
 
-/** 後方互換のために残すが、ナビには出さないルート。 */
-const legacyPages: SitePage[] = [];
-
-export const staticPages: SitePage[] = [...companyPages, ...servicePages, ...legacyPages];
-
-// ── 派生ビュー（重複させず、必ず上から導出する）──────────────────────────
-export const navigation: NavGroup[] = [
-  { label: "会社情報", href: "/company", items: companyPages },
-  { label: "サービス", href: "/service", items: servicePages },
+/** フッター最下部の法務リンク。 */
+export const legalLinks: NavItem[] = [
+  { label: "プライバシーポリシー", href: "/privacy" },
 ];
 
-export const footerColumns: FooterNavGroup[][] = [
-  [{ label: "会社情報", href: "/company", items: companyPages.map((p) => ({ title: p.title, href: p.href })) }],
+/** お問い合わせ種別（ContactForm の select）。 */
+export const inquiryTypes: InquiryType[] = [
+  { value: "product", label: "製品・サービスについて" },
+  { value: "quote", label: "お見積り・ご発注について" },
+  { value: "recruit", label: "採用について" },
+  { value: "press", label: "取材・メディアについて" },
+  { value: "other", label: "その他" },
 ];

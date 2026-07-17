@@ -20,6 +20,8 @@ const contentSecurityPolicy = [
   "img-src 'self' data: https://images.microcms-assets.io",
   "font-src 'self' data: https://fonts.gstatic.com",
   "connect-src 'self'",
+  // ↑ Cloudflare Turnstile を常時使うなら:
+  //   script-src に https://challenges.cloudflare.com、frame-src に同ホストを追加。
 ].join("; ");
 
 const securityHeaders = [
@@ -33,8 +35,13 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   turbopack: { root: process.cwd() },
 
+  // ⚠️ Cloudflare Workers/OpenNext 上では Next の既定 image optimizer が動かない。
+  //    設定しないと「最適化したつもりで元バイトをそのまま配る」状態になる。
+  //    テンプレート既定は unoptimized（常にビルドが通る安全側）。
+  //    本番で最適化したいなら wrangler.jsonc の Images バインディング + loader を設定する。
   images: {
-    // ⚠️ CSP の img-src と必ず一致させる
+    unoptimized: true,
+    // 最適化を有効化する場合、CSP の img-src と必ず一致させる:
     remotePatterns: [{ protocol: "https", hostname: "images.microcms-assets.io" }],
   },
 
@@ -45,11 +52,8 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       // ⚠️ URL 設計が固まる前に `permanent: true`（301）を出さないこと。
-      //    301 は **ブラウザに無期限にキャッシュされる** ―― 書き込む先はあなたの設定ではなく
-      //    「他人のブラウザ」であり、取り消せない。
-      //    前プロジェクトでは、まだ議論中のルートに 301 を出し、5 日後に方針が反転して
-      //    そのルートを実ページに戻す必要が生じた（その間にアクセスした人には効かない）。
-      //    → 固まるまでは 307（permanent: false）を使う。
+      //    301 は **ブラウザに無期限にキャッシュされる** ―― 取り消せない。
+      //    固まるまでは 307（permanent: false）を使う。
       //    → 04-reflection/INCIDENTS.md R-08
     ];
   },

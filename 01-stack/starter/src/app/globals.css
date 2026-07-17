@@ -1,129 +1,222 @@
 @import "tailwindcss";
 
-/**
- * Tailwind v4: tailwind.config.js は不要。トークンは @theme inline {} で定義する。
- *
- * ★ 2 層構造にする理由:
- *   :root        … 生の値（デザインの source of truth）。内部専用の変数もここに置ける。
- *   @theme inline… そのうち **Tailwind のクラスとして生やしたいものだけ**を再輸出。
- *
- *   → space / radius / font-size を @theme に入れなければ、Tailwind 標準の
- *     スケール（p-4, rounded-lg, text-sm …）がそのまま使える。全部輸出すると標準が消える。
- */
+/* ═══════════════════════════════════════════════════════════════════════
+   SAMPLE Inc. コーポレート スターター — globals.css
+   ・トークンは全て CSS変数(:root) → @theme inline でTailwindクラスへ写像。
+   ・存在するクラスは各 @theme 行のコメントに明記。コメントに無いクラスは存在しない。
+   ・デフォルトの spacing / text スケールは温存（named key を「追加」するのみ）。
+   ・sober / trustworthy: 派手な装飾なし。マーキー・オフセット影・ダークモードは無し。
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* ── ローカルフォント（見出し英数字 = Futura 等）────────────────────────
+   ⚠️ Futura は有償フォントのためテンプレートには同梱しない。
+      ライセンスを持っているチームは public/fonts/ に .woff2 を置き、以下を有効化する。
+      （.ttf ではなく .woff2 に変換して置くこと。体感で数倍軽い。）
+   ⚠️ next/font/google は使わない（Turbopack 非互換で 500）。
+      Google Fonts は layout.tsx の <head> <link>、自前フォントはここで @font-face。
+
+@font-face { font-family: "Futura"; src: url("/fonts/Futura-Book.woff2") format("woff2");
+             font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Futura"; src: url("/fonts/Futura-Bold.woff2") format("woff2");
+             font-weight: 700; font-style: normal; font-display: swap; }
+   ──────────────────────────────────────────────────────────────────── */
 
 :root {
-  /* ── 色（デザインツールのパレットをそのまま。出典をコメントに残す）───────── */
-  --color-canvas: #ffffff;
-  --color-ink: #111111;         /* 本文 */
-  --color-ink-soft: #333333;
-  --color-ink-muted: #666666;   /* 補助テキスト */
-  --color-line: #222222;
-  --color-line-subtle: #d9d9d9;
-  --color-surface: #f4f4f4;
-  --color-brand: #0071eb;
-  --color-brand-dark: #0058b8;
-  --color-brand-soft: #e8f3ff;
-  --color-accent: #ff3f31;
+  /* ── カラー（パレット実値。変更はここ一箇所） ───────────────────────
+     ★コントラスト実測(白背景, WCAG AA):
+       brand #0071eb=4.60:1(小文字ぎりぎり) / brand-dark #0058b8=6.80:1(推奨)
+       accent #ff3f31=3.50:1 ✗小文字 / green #00ab41=3.04:1 ✗小文字 / yellow #ffbe00=1.66:1 ✗
+       ink/ink-soft/ink-muted=全て合格。
+     → accent/green/yellow は「24px以上 or 太字の見出し・アイコン・塗り・境界」専用。
+       本文・リンクの小文字に使うのは ink 系 か brand-dark のみ。 */
+  --color-canvas: #ffffff;        /* FFFFFF */
+  --color-ink: #111111;           /* 111111 本文 */
+  --color-ink-soft: #333333;      /* 補助本文 */
+  --color-ink-muted: #666666;     /* キャプション */
+  --color-black: #000000;         /* 000000 */
+  --color-line: #222222;          /* 濃い境界 */
+  --color-line-subtle: #d9d9d9;   /* D9D9D9 薄い境界（表・区切り） */
+  --color-surface: #f4f4f4;       /* F4F4F4 セクション背景 */
+  --color-surface-warm: #eeeeee;  /* やや濃いグレー背景 */
+  --color-surface-blue: #f6f9fc;  /* 薄青背景 */
+  --color-surface-contrast: #111111; /* 反転（ダーク帯） */
+  --color-brand: #0071eb;         /* 0071EB ブランド青（大きめ/太字/塗り） */
+  --color-brand-dark: #0058b8;    /* 小文字リンク・小テキストはこちら */
+  --color-brand-soft: #e8f3ff;    /* 薄青チップ背景 */
+  --color-accent: #ff3f31;        /* FF3F31 アクセント赤（大/塗り/アイコン専用。小文字は不可） */
+  --color-accent-dark: #c1121f;   /* 小さい赤テキスト用（白背景 6.2:1 で AA 合格。エラー文/小バッジ） */
+  --color-accent-soft: #fff0ef;   /* 薄赤背景 */
+  --color-yellow: #ffbe00;        /* FFBE00 ダーク背景の上でのみ可読 */
+  --color-green: #00ab41;         /* 00AB41 大/塗り専用 */
 
-  /* ── フォント ────────────────────────────────────────────────────── */
-  --font-sans-jp: "Zen Kaku Gothic New", "Noto Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif;
-  --font-display: "Futura", "Avenir Next", "Arial Black", var(--font-sans-jp);
+  /* ── フォントファミリー ────────────────────────────────────────────
+     本文 = Noto Sans JP（layout.tsx の <link> で読込）。
+     display = Futura（あれば）→ 幾何学サンセリフの websafe フォールバック。 */
+  --font-sans-jp: "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+  --font-display: "Futura", "Century Gothic", "Avenir Next", "Segoe UI", var(--font-sans-jp);
 
-  /* ── レイアウト（@theme に出さない ＝ var() で直接使う）────────────────── */
-  --space-page-x: clamp(1.25rem, 2.78vw, 2.5rem);
-  --space-section-y: clamp(4rem, 8vw, 7.5rem);
-  --layout-header-height: 80px;
-  --layout-container: 72rem;
+  /* ── レイアウト / 余白（named keys で @theme に写像。既定スケールは温存） ── */
+  --space-page-x: clamp(1.25rem, 2.78vw, 2.5rem);      /* 20→40px 左右パディング */
+  --space-section-y: clamp(4rem, 8vw, 7.5rem);          /* 64→120px セクション縦 */
+  --space-section-y-compact: clamp(3rem, 6vw, 5rem);    /* 48→80px 圧縮版 */
+  --layout-header-height: 72px;                          /* PC/SP 共通ヘッダー高 */
+  --layout-container: 72rem;                             /* 1152px 標準コンテナ */
+  --layout-wide: 80rem;                                  /* 1280px ワイド */
+  --layout-narrow: 48rem;                                /* 768px ナロー */
+  --layout-measure: 40rem;                               /* 本文1行=全角約40字の可読上限 */
 
-  /* ── 影 ─────────────────────────────────────────────────────────── */
-  --shadow-card: 4px 6px 0 0 #000000;
+  /* ── 角丸 / 影（sober: 影はソフトなドロップ。オフセット影は使わない） ── */
+  --radius-card: 0.75rem;
+  --radius-pill: 9999px;
+  --shadow-soft: 0 1px 2px rgba(17, 17, 17, 0.06);
+  --shadow-card: 0 1px 3px rgba(17, 17, 17, 0.08), 0 8px 24px rgba(17, 17, 17, 0.05);
 }
 
-/**
- * ★ Tailwind クラスとして生やすものだけを再輸出。
- *   末尾コメントに「生えるクラス名」を書いておくと、agent が推測でクラス名を作らなくなる。
- *   → 04-reflection/REWORK.md W-07（存在しないクラス名を使った事故）
- */
 @theme inline {
-  --color-background: var(--color-canvas);      /* bg-background */
-  --color-foreground: var(--color-ink);         /* text-foreground */
-  --color-ink: var(--color-ink);                /* text-ink */
-  --color-ink-soft: var(--color-ink-soft);      /* text-ink-soft */
-  --color-ink-muted: var(--color-ink-muted);    /* text-ink-muted */
-  --color-brand: var(--color-brand);            /* text-brand / bg-brand */
-  --color-brand-dark: var(--color-brand-dark);  /* text-brand-dark */
-  --color-brand-soft: var(--color-brand-soft);  /* bg-brand-soft */
-  --color-accent: var(--color-accent);          /* text-accent / bg-accent */
-  --color-line: var(--color-line);              /* border-line */
-  --color-line-subtle: var(--color-line-subtle);/* border-line-subtle */
-  --color-surface: var(--color-surface);        /* bg-surface */
+  /* ── colors（1キーで bg-/text-/border-/ring-/fill- 等 約13接頭辞を生成。
+        コメントは「意図する主用途」のクラスを示す） ───────────────────── */
+  --color-background: var(--color-canvas);           /* bg-background */
+  --color-foreground: var(--color-ink);              /* text-foreground */
+  --color-black: var(--color-black);                 /* text-black / bg-black */
+  --color-ink: var(--color-ink);                     /* text-ink */
+  --color-ink-soft: var(--color-ink-soft);           /* text-ink-soft */
+  --color-ink-muted: var(--color-ink-muted);         /* text-ink-muted */
+  --color-line: var(--color-line);                   /* border-line */
+  --color-line-subtle: var(--color-line-subtle);     /* border-line-subtle */
+  --color-surface: var(--color-surface);             /* bg-surface */
+  --color-surface-warm: var(--color-surface-warm);   /* bg-surface-warm */
+  --color-surface-blue: var(--color-surface-blue);   /* bg-surface-blue */
+  --color-surface-contrast: var(--color-surface-contrast); /* bg-surface-contrast */
+  --color-brand: var(--color-brand);                 /* text-brand / bg-brand */
+  --color-brand-dark: var(--color-brand-dark);       /* text-brand-dark（小リンク） */
+  --color-brand-soft: var(--color-brand-soft);       /* bg-brand-soft */
+  --color-accent: var(--color-accent);               /* text-accent / bg-accent（大/塗り） */
+  --color-accent-dark: var(--color-accent-dark);     /* text-accent-dark（小さい赤テキスト・AA） */
+  --color-accent-soft: var(--color-accent-soft);     /* bg-accent-soft */
+  --color-yellow: var(--color-yellow);               /* text-yellow / bg-yellow */
+  --color-green: var(--color-green);                 /* text-green / bg-green */
 
-  --font-sans: var(--font-sans-jp);             /* font-sans */
-  --font-display: var(--font-display);          /* font-display */
+  /* ── fonts ── */
+  --font-sans: var(--font-sans-jp);                  /* font-sans（既定・body） */
+  --font-display: var(--font-display);               /* font-display（見出し英数字） */
 
-  --shadow-card: var(--shadow-card);            /* shadow-card */
+  /* ── 見出し用フォントサイズ（named key＝追加。既定の text-sm..text-9xl は温存）
+        ペア --text-*--line-height で行間も内包 ─────────────────────────── */
+  --text-display: clamp(2rem, 5vw, 3rem);            /* text-display（ヒーロー 32→48px） */
+  --text-display--line-height: 1.15;
+  --text-h1: clamp(1.5rem, 3.5vw, 2rem);             /* text-h1（ページ見出し 24→32px） */
+  --text-h1--line-height: 1.3;
+  --text-h2: clamp(1.25rem, 2.4vw, 1.75rem);         /* text-h2（節見出し 20→28px） */
+  --text-h2--line-height: 1.35;
+  --text-h3: clamp(1.125rem, 1.4vw, 1.25rem);        /* text-h3（小見出し 18→20px） */
+  --text-h3--line-height: 1.45;
+  --text-lead: clamp(1rem, 1.4vw, 1.125rem);         /* text-lead（リード文 16→18px） */
+  --text-lead--line-height: 1.85;
+
+  /* ── spacing（named key＝追加。既定 p-4 / gap-8 等は multiplier 由来で温存） ── */
+  --spacing-page-x: var(--space-page-x);             /* px-page-x */
+  --spacing-section: var(--space-section-y);         /* py-section */
+  --spacing-section-sm: var(--space-section-y-compact); /* py-section-sm */
+
+  /* ── radius / shadow ── */
+  --radius-card: var(--radius-card);                 /* rounded-card */
+  --radius-pill: var(--radius-pill);                 /* rounded-pill */
+  --shadow-soft: var(--shadow-soft);                 /* shadow-soft */
+  --shadow-card: var(--shadow-card);                 /* shadow-card */
+
+  /* ── breakpoints: 既定 sm/md/lg/xl/2xl を温存。追加は無し。
+        セクション積み替え = md(768) / ヘッダーnav切替 = lg(1024)。 */
 }
 
-/**
- * ── ローカルフォント ──────────────────────────────────────────────────
- *
- * ⚠️ `next/font/google` は使わないこと（Turbopack と非互換で 500 になる）。
- *    Google Fonts は layout.tsx の <head> の <link> で読む。
- *    ローカルフォントはここで @font-face する。
- *    → 04-reflection/INCIDENTS.md B-02
- *
- * ⚠️ .ttf ではなく **.woff2 に変換してから置くこと**（体感で数倍軽い）。
- *    前プロジェクトは .ttf を 12 個そのまま置いていた ＝ 明確な無駄。
- *
- * @font-face { font-family: "Futura"; src: url("/fonts/Futura-Book.woff2") format("woff2");
- *              font-weight: 400; font-style: normal; font-display: swap; }
- */
+/* ═══ base layer ══════════════════════════════════════════════════════ */
+html {
+  /* sticky ヘッダー分だけアンカー着地をずらす（#id 直リンクが隠れない）。 */
+  scroll-padding-top: var(--layout-header-height);
+  /* スクロールバー出没で 100vw 幅が揺れないよう常時ガター確保。 */
+  scrollbar-gutter: stable;
+  text-size-adjust: 100%;
+  -webkit-text-size-adjust: 100%;
+}
 
-/* ── ベース ────────────────────────────────────────────────────────── */
 body {
+  margin: 0;
   background: var(--color-canvas);
   color: var(--color-ink);
   font-family: var(--font-sans-jp);
+  font-size: 1rem;              /* 16px 固定（和文本文の下限） */
+  font-weight: 400;            /* 本文は 400。太字化はコンポーネント側で明示 */
+  line-height: 1.8;            /* 和文本文 1.8（1.5 は密UI専用なので不可） */
+  letter-spacing: 0.02em;      /* 和文小文字は +0.02em */
+  /* 和文の行分割。keep-all / break-all は禁止。 */
+  overflow-wrap: anywhere;
+  word-break: normal;
+  line-break: strict;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
-/**
- * ⚠️ Tailwind v4 の preflight は <button> の cursor を default にリセットする。
- *    v3 から移行すると「ボタンにポインタが出ない」で必ず引っかかる。
- *    ―― これは v4 移行で **誰でも踏む**ので、このファイルで一番汎用性が高い 3 行。
- */
-button:not(:disabled),
-[role="button"]:not(:disabled) {
-  cursor: pointer;
-}
+@layer base {
+  /* v4 preflight: リンクは初期化される。用途に応じ最小限だけ戻す。 */
+  a { color: inherit; text-decoration: none; }
 
-/**
- * ⚠️ 縦スクロールバーの有無でコンテンツ幅が変わらないようガターを常に確保する。
- *    これが無いと、フィルタ結果数の増減でページ高さが変わり、スクロールバーが出入りして
- *    100vw ベースのパディング経由で幅が ~15px 揺れる。
- *    → タグの折り返し位置が「全部表示」と「絞り込み時」で変わる、という
- *      原因の分かりにくいレイアウト崩れになる（実際に踏んだ）。
- */
-html {
-  scrollbar-gutter: stable;
-}
-
-/* アクセシビリティ: フォーカスリングを消さない */
-:focus-visible {
-  outline: 2px solid var(--color-brand);
-  outline-offset: 3px;
-}
-
-/**
- * ⚠️ アニメーションを足したら、必ず prefers-reduced-motion で止めること。
- *    **足した分を全部**書くこと ―― 前プロジェクトは 2 つあるうち 1 つを書き忘れていた
- *   （＝実際の a11y バグ。テンプレート化のために読み直して初めて見つかった）。
- */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+  /* 見出しは tight leading + palt（大きい和文の約物詰め）。太さは各所で指定。 */
+  h1, h2, h3, h4 {
+    line-height: 1.3;
+    letter-spacing: 0.01em;
+    font-feature-settings: "palt";
+    text-wrap: pretty;
   }
+
+  button, input, textarea, select { font: inherit; letter-spacing: inherit; }
+  textarea { resize: vertical; }
+
+  /* v4 は <button> の cursor を既定に戻すため明示。無効ボタンは除外。 */
+  button:not(:disabled), [role="button"]:not(:disabled) { cursor: pointer; }
+
+  /* v4 は img を block 化済み。上限だけ補強。 */
+  img, svg, video { max-width: 100%; height: auto; }
+}
+
+/* ── 本文 Prose（記事・法務ページ本文）。可読幅=約40全角字に制限 ─────── */
+.prose { max-width: var(--layout-measure); }
+.prose p { margin-block: 1.5em 0; }
+.prose p:first-child { margin-block-start: 0; }
+.prose h2 { font-size: var(--text-h2); font-weight: 700; margin-block: 2em 0.75em; }
+.prose h3 { font-size: var(--text-h3); font-weight: 700; margin-block: 1.75em 0.5em; }
+.prose ul, .prose ol { margin-block: 1em 0; padding-inline-start: 1.5em; }
+.prose ul { list-style: disc; }
+.prose ol { list-style: decimal; }
+.prose li { margin-block: 0.4em 0; }
+.prose a { color: var(--color-brand-dark); text-decoration: underline; text-underline-offset: 2px; }
+.prose strong { font-weight: 700; }
+
+/* ── スキップリンク（本文へスキップ / WCAG 2.4.1） ────────────────────── */
+.skip-link {
+  position: fixed;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 100;
+  padding: 0.5rem 1rem;
+  background: var(--color-ink);
+  color: #ffffff;
+  border-radius: var(--radius-card);
+  transform: translateY(-150%);
+  transition: transform 0.15s ease;
+}
+.skip-link:focus { transform: translateY(0); }
+
+/* ── フォーカスリング（既定 outline を消す場合は必ず同等以上を用意） ──── */
+:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
+
+::selection { background: var(--color-brand-soft); color: var(--color-ink); }
+
+/* ── 控えめなスクロールイン演出（Reveal コンポーネントが付与）。
+      派手さ禁止: 透明度 + 8px の上げのみ。reduced-motion で完全無効化。 ── */
+.reveal { opacity: 0; transform: translateY(8px); transition: opacity 0.3s ease-out, transform 0.3s ease-out; }
+.reveal.is-visible { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .reveal { opacity: 1; transform: none; transition: none; }
+  *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
 }

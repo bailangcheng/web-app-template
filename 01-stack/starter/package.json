@@ -1,5 +1,5 @@
 {
-  "name": "PROJECT_NAME",
+  "name": "jp-corporate-starter",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -8,15 +8,11 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-
     "//check": "★ コミット前はこれ一本。CI と同じ 3 つを回す。",
     "check": "npm run lint && npm run typecheck && npm run build",
-
     "cf:build": "opennextjs-cloudflare build",
-
     "//cf:deploy": "⚠️ 素の `wrangler deploy` にしないこと。ISR キャッシュが R2 に上がらず本番が偽コンテンツで固まる（04-reflection/INCIDENTS.md R-01）。",
     "cf:deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
-
     "cf:preview": "opennextjs-cloudflare build && wrangler dev"
   },
   "dependencies": {
@@ -24,7 +20,8 @@
     "next": "16.2.6",
     "react": "19.2.4",
     "react-dom": "19.2.4",
-    "resend": "^6.11.0"
+    "resend": "^6.11.0",
+    "zod": "^4.1.12"
   },
   "devDependencies": {
     "@opennextjs/cloudflare": "^1.19.2",
