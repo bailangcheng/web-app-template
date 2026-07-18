@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 import { BusinessDetail } from "@/components/sections/BusinessDetail";
 import { ContactCta } from "@/components/sections/ContactCta";
 import { PageHeader } from "@/components/sections/PageHeader";
-import { Container } from "@/components/ui/Container";
 import { businessItems, getBusiness } from "@/content/business";
 
 // 全 slug を静的化。未知の slug は 404（dynamicParams=false）。
@@ -45,12 +44,8 @@ export default async function BusinessDetailPage({ params }: { params: Promise<{
           { name: item.title },
         ]}
       />
-      <Container as="section" className="py-[var(--space-section-y)]">
-        <BusinessDetail item={item} />
-      </Container>
-      <Container as="section" className="pb-[var(--space-section-y)]">
-        <ContactCta />
-      </Container>
+      <BusinessDetail item={item} />
+      <ContactCta />
     </>
   );
 }

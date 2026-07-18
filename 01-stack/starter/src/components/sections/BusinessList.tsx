@@ -14,7 +14,7 @@ type BusinessListProps = {
  */
 export function BusinessList({ items }: BusinessListProps) {
   return (
-    <Container>
+    <Container as="section" className="py-[var(--space-section-y)]">
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-8">
         {items.map((item) => (
           <article

@@ -37,9 +37,7 @@ export default function RecruitPage() {
           <JobRequirements jobs={jobPostings} />
         </Container>
       </div>
-      <Container as="section" className="py-[var(--space-section-y)]">
-        <ContactCta heading="ご応募・お問い合わせはこちら" />
-      </Container>
+      <ContactCta heading="ご応募・お問い合わせはこちら" />
     </>
   );
 }

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { CeoMessage } from "@/components/sections/CeoMessage";
 import { PageHeader } from "@/components/sections/PageHeader";
-import { Container } from "@/components/ui/Container";
 import { ceoMessage } from "@/content/company";
 
 export const metadata: Metadata = {
@@ -22,15 +21,13 @@ export default function MessagePage() {
           { name: "代表挨拶" },
         ]}
       />
-      <Container as="section" className="py-[var(--space-section-y)]">
-        <CeoMessage
-          portraitSrc={ceoMessage.portraitSrc}
-          portraitAlt={ceoMessage.portraitAlt}
-          bodyHtml={ceoMessage.bodyHtml}
-          title={ceoMessage.title}
-          name={ceoMessage.name}
-        />
-      </Container>
+      <CeoMessage
+        portraitSrc={ceoMessage.portraitSrc}
+        portraitAlt={ceoMessage.portraitAlt}
+        bodyHtml={ceoMessage.bodyHtml}
+        title={ceoMessage.title}
+        name={ceoMessage.name}
+      />
     </>
   );
 }

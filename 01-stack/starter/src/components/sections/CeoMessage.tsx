@@ -22,7 +22,7 @@ export function CeoMessage({ portraitSrc, portraitAlt, bodyHtml, body, title, na
   const paragraphs = (body ?? "").split("\n\n").filter((p) => p.trim().length > 0);
 
   return (
-    <Container>
+    <Container as="section" className="py-[var(--space-section-y)]">
       <div className="grid grid-cols-1 gap-8 md:grid-cols-[320px_1fr] md:gap-12">
         <div>
           <Image

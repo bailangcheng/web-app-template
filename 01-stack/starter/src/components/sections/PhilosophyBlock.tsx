@@ -13,7 +13,7 @@ type PhilosophyBlockProps = {
  */
 export function PhilosophyBlock({ mission, items }: PhilosophyBlockProps) {
   return (
-    <Container>
+    <Container as="section" className="py-[var(--space-section-y)]">
       <div className="max-w-[46rem]">
         <p className="text-h2 font-bold text-ink">{mission.title}</p>
         <p className="mt-4 text-lead text-ink-soft">{mission.body}</p>

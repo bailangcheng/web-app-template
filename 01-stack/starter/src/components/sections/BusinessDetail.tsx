@@ -14,7 +14,7 @@ type BusinessDetailProps = {
  */
 export function BusinessDetail({ item }: BusinessDetailProps) {
   return (
-    <Container>
+    <Container as="section" className="py-[var(--space-section-y)]">
       <div className="relative aspect-[16/9] w-full overflow-hidden rounded-card bg-surface">
         <Image
           src={item.imageSrc}

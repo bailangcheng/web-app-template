@@ -13,7 +13,7 @@ type HistoryTimelineProps = {
  */
 export function HistoryTimeline({ entries }: HistoryTimelineProps) {
   return (
-    <Container size="narrow">
+    <Container as="section" size="narrow" className="py-[var(--space-section-y)]">
       <ol className="flex flex-col">
         {entries.map((entry, i) => (
           <li

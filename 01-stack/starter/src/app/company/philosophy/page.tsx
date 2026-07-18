@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/sections/PageHeader";
 import { PhilosophyBlock } from "@/components/sections/PhilosophyBlock";
-import { Container } from "@/components/ui/Container";
 import { philosophy } from "@/content/company";
 
 export const metadata: Metadata = {
@@ -22,9 +21,7 @@ export default function PhilosophyPage() {
           { name: "経営理念" },
         ]}
       />
-      <Container as="section" className="py-[var(--space-section-y)]">
-        <PhilosophyBlock mission={philosophy.mission} items={philosophy.items} />
-      </Container>
+      <PhilosophyBlock mission={philosophy.mission} items={philosophy.items} />
     </>
   );
 }

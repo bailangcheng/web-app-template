@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { HistoryTimeline } from "@/components/sections/HistoryTimeline";
 import { PageHeader } from "@/components/sections/PageHeader";
-import { Container } from "@/components/ui/Container";
 import { history } from "@/content/company";
 
 export const metadata: Metadata = {
@@ -24,9 +23,7 @@ export default function HistoryPage() {
           { name: "沿革" },
         ]}
       />
-      <Container as="section" size="narrow" className="py-[var(--space-section-y)]">
-        <HistoryTimeline entries={entries} />
-      </Container>
+      <HistoryTimeline entries={entries} />
     </>
   );
 }

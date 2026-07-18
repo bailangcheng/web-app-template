@@ -14,7 +14,7 @@ type CompanyProfileProps = {
  */
 export function CompanyProfile({ rows, note }: CompanyProfileProps) {
   return (
-    <Container size="narrow">
+    <Container as="section" size="narrow" className="py-[var(--space-section-y)]">
       <DefinitionList rows={rows} labelWidth="narrow" />
       {note ? <p className="mt-4 text-sm text-ink-muted">{note}</p> : null}
     </Container>

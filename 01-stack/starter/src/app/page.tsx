@@ -6,7 +6,6 @@ import { HomeNews } from "@/components/sections/HomeNews";
 import { RecruitBanner } from "@/components/sections/RecruitBanner";
 import { ServiceOverview } from "@/components/sections/ServiceOverview";
 import { Strengths } from "@/components/sections/Strengths";
-import { Container } from "@/components/ui/Container";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { businessItems, strengths } from "@/content/business";
 import { newsPosts } from "@/content/news";
@@ -37,6 +36,8 @@ export default function HomePage() {
     url: base,
   };
 
+  // 各セクションは自己完結（自前の <section> + Container + py + 背景）。
+  // ページはそれを並べるだけ —— Container で包まない（二重パディング/帯クリップを防ぐ）。
   return (
     <>
       <JsonLd data={[orgJsonLd, siteJsonLd]} />
@@ -50,29 +51,19 @@ export default function HomePage() {
         secondaryCta={{ label: "お問い合わせ", href: "/contact" }}
       />
 
-      <Container as="section" className="py-[var(--space-section-y-compact)]">
-        <HomeNews posts={newsPosts} />
-      </Container>
+      <HomeNews posts={newsPosts} />
 
-      <div className="bg-surface">
-        <Container as="section" className="py-[var(--space-section-y)]">
-          <ServiceOverview items={businessItems} />
-        </Container>
-      </div>
+      <ServiceOverview items={businessItems} />
 
-      <Container as="section" className="py-[var(--space-section-y)]">
-        <Strengths items={strengths} heading="選ばれる理由" />
-      </Container>
+      <Strengths items={strengths} heading="選ばれる理由" />
 
-      <Container as="section" className="py-[var(--space-section-y)]">
-        <CompanyIntro
-          heading="私たちについて"
-          body="2005年の創業以来、株式会社サンプルは〇〇分野で培った技術を軸に、幅広い業界のお客様をご支援してまいりました。会社の概要や歩みをご紹介します。"
-          imageSrc="/images/company.svg"
-          imageAlt="オフィスのイメージ"
-          cta={{ label: "会社概要を見る", href: "/company" }}
-        />
-      </Container>
+      <CompanyIntro
+        heading="私たちについて"
+        body="2005年の創業以来、株式会社サンプルは〇〇分野で培った技術を軸に、幅広い業界のお客様をご支援してまいりました。会社の概要や歩みをご紹介します。"
+        imageSrc="/images/company.svg"
+        imageAlt="オフィスのイメージ"
+        cta={{ label: "会社概要を見る", href: "/company" }}
+      />
 
       <RecruitBanner
         heading="一緒に働く仲間を募集しています"
@@ -80,9 +71,7 @@ export default function HomePage() {
         cta={{ label: "採用情報を見る", href: "/recruit" }}
       />
 
-      <Container as="section" className="py-[var(--space-section-y)]">
-        <ContactCta tel={siteConfig.tel} />
-      </Container>
+      <ContactCta tel={siteConfig.tel} />
     </>
   );
 }

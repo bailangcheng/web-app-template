@@ -26,10 +26,11 @@ export default function CompanyPage() {
         eyebrow="COMPANY"
         breadcrumbs={[{ name: "ホーム", href: "/" }, { name: "会社概要" }]}
       />
-      <Container as="section" className="py-[var(--space-section-y)]">
-        <CompanyProfile rows={companyProfile} />
+      <CompanyProfile rows={companyProfile} />
 
-        <div className="mt-16 grid grid-cols-1 gap-4 md:grid-cols-3">
+      {/* 下位ページ導線（インラインのページ内容なので Container で包む） */}
+      <Container as="section" className="pb-[var(--space-section-y)]">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           {subPages.map((p) => (
             <Link
               key={p.href}
