@@ -38,7 +38,9 @@ export function ContactForm({ inquiryTypes, turnstileSiteKey }: ContactFormProps
   const err = state.errors ?? {};
   const val = state.values ?? {};
 
-  const describedBy = (id: string) => (err[id] ? `${id}-error` : undefined);
+  // ヒント(id-hint)とエラー(id-error)の両方を aria-describedby に合成する。
+  const describedBy = (id: string, hasHint = false) =>
+    [hasHint ? `${id}-hint` : null, err[id] ? `${id}-error` : null].filter(Boolean).join(" ") || undefined;
   const invalid = (id: string) => (err[id] ? true : undefined);
 
   return (
@@ -108,6 +110,7 @@ export function ContactForm({ inquiryTypes, turnstileSiteKey }: ContactFormProps
           type="text"
           autoComplete="off"
           defaultValue={val.kana ?? ""}
+          aria-describedby={describedBy("kana", true)}
           className={inputClass}
         />
       </FormField>
@@ -170,7 +173,7 @@ export function ContactForm({ inquiryTypes, turnstileSiteKey }: ContactFormProps
               プライバシーポリシー
             </a>
             に同意します
-            <span className="ml-2 rounded bg-accent px-1.5 py-0.5 text-xs font-bold text-white">必須</span>
+            <span className="ml-2 rounded bg-accent-dark px-1.5 py-0.5 text-xs font-bold text-white">必須</span>
           </span>
         </label>
         {err.consent ? (

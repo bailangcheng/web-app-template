@@ -41,13 +41,17 @@ export function RecruitIntro({ message, culture, imageSrc, imageAlt }: RecruitIn
       </div>
 
       {culture && culture.length > 0 ? (
-        <div className="mt-12 grid grid-cols-1 gap-6 md:mt-16 md:grid-cols-3">
-          {culture.map((item, i) => (
-            <div key={i} className="rounded-card border border-line-subtle p-6 shadow-soft">
-              <h3 className="text-lead font-bold text-ink">{item.title}</h3>
-              <p className="mt-3 leading-relaxed text-ink-soft">{item.body}</p>
-            </div>
-          ))}
+        <div className="mt-16 md:mt-20">
+          {/* 見出し階層を h1→h2→h3 に保つための h2（カードは h3）。 */}
+          <h2 className="text-h2 font-bold text-ink">働く環境</h2>
+          <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
+            {culture.map((item, i) => (
+              <div key={i} className="rounded-card border border-line-subtle p-6 shadow-soft">
+                <h3 className="text-lead font-bold text-ink">{item.title}</h3>
+                <p className="mt-3 text-ink-soft">{item.body}</p>
+              </div>
+            ))}
+          </div>
         </div>
       ) : null}
     </div>

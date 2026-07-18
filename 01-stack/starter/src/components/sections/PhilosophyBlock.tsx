@@ -15,7 +15,8 @@ export function PhilosophyBlock({ mission, items }: PhilosophyBlockProps) {
   return (
     <Container as="section" className="py-[var(--space-section-y)]">
       <div className="max-w-[46rem]">
-        <p className="text-h2 font-bold text-ink">{mission.title}</p>
+        {/* ミッションは最上位の見出し（h1=PageHeader の下の h2）。カードは h3。 */}
+        <h2 className="text-h2 font-bold text-ink">{mission.title}</h2>
         <p className="mt-4 text-lead text-ink-soft">{mission.body}</p>
       </div>
       {items && items.length > 0 ? (

@@ -28,10 +28,9 @@ export default function ThanksPage() {
           <Icon name="check" size={32} />
         </span>
         <h2 className="mt-6 text-h2 font-bold text-ink">お問い合わせを受け付けました</h2>
+        {/* ⚠️ 和文は1つの物理行に書く。複数行に割るとJSXが節間に半角スペースを挿入する。 */}
         <p className="mx-auto mt-4 max-w-[36rem] text-ink-soft">
-          この度はお問い合わせいただき、誠にありがとうございます。
-          担当者より通常1営業日以内にご返信いたします。
-          しばらくお待ちください。
+          {"この度はお問い合わせいただき、誠にありがとうございます。担当者より通常1営業日以内にご返信いたします。しばらくお待ちください。"}
         </p>
         <div className="mt-8 flex justify-center">
           <Button href="/" withArrow>

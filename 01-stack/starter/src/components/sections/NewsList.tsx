@@ -72,7 +72,8 @@ function FilterLink({ href, label, active }: { href: string; label: string; acti
     ? "inline-flex items-center rounded-pill bg-brand px-4 py-1.5 text-sm font-bold text-white"
     : "inline-flex items-center rounded-pill bg-surface px-4 py-1.5 text-sm font-bold text-ink-soft transition-colors hover:bg-brand-soft hover:text-brand-dark";
   return (
-    <Link href={href} className={cls}>
+    // 選択状態を色だけでなく aria-current でも伝える（HeaderNav / Breadcrumbs と同じ規約）。
+    <Link href={href} aria-current={active ? "page" : undefined} className={cls}>
       {label}
     </Link>
   );

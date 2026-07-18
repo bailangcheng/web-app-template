@@ -52,7 +52,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body>
         <SkipLink />
         <SiteHeader />
-        <main id="main" className="bg-background">
+        {/* tabIndex=-1: スキップリンク作動時に <main> へ実際にフォーカスを移す（Safari 対策）。
+            focus:outline-none で main 全体に枠が出ないようにする。 */}
+        <main id="main" tabIndex={-1} className="bg-background focus:outline-none">
           {children}
         </main>
         <SiteFooter />

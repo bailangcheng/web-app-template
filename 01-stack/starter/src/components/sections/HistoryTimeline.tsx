@@ -22,7 +22,10 @@ export function HistoryTimeline({ entries }: HistoryTimelineProps) {
               i === entries.length - 1 ? "border-b" : ""
             }`}
           >
-            <span className="whitespace-nowrap font-display font-bold text-ink">{entry.date}</span>
+            {/* 表示は entry.date（例 2005年4月）、機械可読値は年（entry.year）をペアにする。 */}
+            <time dateTime={String(entry.year)} className="whitespace-nowrap font-display font-bold text-ink">
+              {entry.date}
+            </time>
             <span className="text-ink-soft">{entry.event}</span>
           </li>
         ))}

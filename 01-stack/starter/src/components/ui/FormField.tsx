@@ -26,7 +26,9 @@ export function FormField({ id, label, required = false, error, hint, children }
       <label htmlFor={id} className="flex items-center gap-2 font-bold text-ink">
         {label}
         {required ? (
-          <span className="rounded bg-accent px-1.5 py-0.5 text-xs font-bold text-white">必須</span>
+          // 白抜き必須バッジ。bg-accent(#ff3f31)は小文字で AA 不合格(3.5:1)なので
+          // accent-dark(#c1121f, 6.2:1)を使う。→ globals.css の accent-dark コメント参照。
+          <span className="rounded bg-accent-dark px-1.5 py-0.5 text-xs font-bold text-white">必須</span>
         ) : (
           <span className="rounded bg-surface-warm px-1.5 py-0.5 text-xs font-bold text-ink-muted">任意</span>
         )}

@@ -32,7 +32,8 @@ export function BusinessList({ items }: BusinessListProps) {
             </div>
             <div className="flex flex-1 flex-col p-6 md:p-8">
               <p className="font-display text-sm font-bold uppercase tracking-wide text-brand">{item.eyebrow}</p>
-              <h3 className="mt-2 text-h3 font-bold text-ink">{item.title}</h3>
+              {/* /business では PageHeader(h1) の直下の見出しなので h2（間に h2 が無いため）。 */}
+              <h2 className="mt-2 text-h3 font-bold text-ink">{item.title}</h2>
               <p className="mt-3 text-ink-soft">{item.summary}</p>
               <div className="mt-6 pt-2 md:mt-auto">
                 <Button href={`/business/${item.slug}`} variant="ghost" size="sm" withArrow>
