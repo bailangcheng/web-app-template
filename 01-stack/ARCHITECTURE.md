@@ -4,8 +4,15 @@
 
 ```
 <project>/
-├─ CLAUDE.md              ★ agent 的项目级规则（→ 03-harness/）
-├─ AGENTS.md              ★ 框架版本警告
+├─ AGENTS.md              ★ 所有 agent 共用：框架版本断裂点 + 不可违反的规则
+├─ CLAUDE.md              ★ Claude Code 用：@AGENTS.md + 项目概要（< 60 行）
+├─ .claude/
+│  ├─ settings.json       权限 + hooks
+│  ├─ hooks/              guard-bash / check-edit（强制执行的规则）
+│  ├─ rules/              ui / cms / infra（按 paths 自动加载）
+│  ├─ skills/             /scope-check /visual-check /handoff /release-check
+│  └─ agents/             live-verifier（实查）
+│                         → 原理见 03-harness/
 ├─ .env.example           build-time / runtime 对照表
 ├─ next.config.ts         CSP・安全头・redirects
 ├─ open-next.config.ts    Cloudflare 打包（★ webpack 指定・R2 缓存）
@@ -14,8 +21,7 @@
 │  └─ ci.yml              ★ 唯一直接操作生产的代码
 ├─ docs/
 │  ├─ DECISIONS.md        ★ ADR —— 唯一值得提前写的文档
-│  ├─ OVERVIEW.md         技术栈与结构（等东西长出来了再写）
-│  └─ PRE_LAUNCH_TODO.md  上线前 TODO
+│  └─ HANDOFF.md          会话交接（/handoff 覆盖写，主张必附确认命令）
 ├─ public/
 │  ├─ images/<section>/   照片・光栅图
 │  ├─ svg/<section>/      装饰 SVG・背景

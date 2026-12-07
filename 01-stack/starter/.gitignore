@@ -1,0 +1,20 @@
+node_modules/
+.next/
+.open-next/
+.wrangler/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# 秘密情報は絶対にコミットしない
+.env
+.env.local
+.env*.local
+
+# 個人用の Claude Code 設定（共有しない）
+CLAUDE.local.md
+.claude/settings.local.json
+
+.DS_Store
+Thumbs.db
+*.log

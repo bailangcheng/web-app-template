@@ -1,5 +1,27 @@
 # Memory
 
+> **2026-12 改版说明**
+>
+> Claude Code 现在内置 auto memory：Claude 会自己把纠正、偏好、项目背景写进
+> `~/.claude/projects/<project>/memory/`（`MEMORY.md` 索引 + 每条一个文件，会话开始时加载索引前 200 行）。
+> 四种类型（user / feedback / project / reference）和本文的格式基本一致，所以**不再需要手工预置记忆文件**。
+>
+> 但 auto memory 是**机器本地**的：换电脑、云端会话、Codex、协作者都读不到。
+> 因此旧版的"种子记忆"已按下表搬进仓库，本文其余部分保留为"怎么写一条好记忆"的参考。
+>
+> | 旧种子 | 现在在哪 |
+> |--------|---------|
+> | `feedback-verify-infra-live` | `AGENTS.md` 规则 2 + `live-verifier` 子 agent |
+> | `project-two-key-locations` | `.claude/rules/infra.md` |
+> | `project-deploy-command` | `.claude/hooks/guard-bash.mjs`（强制） |
+> | `project-shell-encoding-trap` | 全局 `~/.claude/CLAUDE.md`（跨项目为真） |
+> | `user-role` | 全局 `~/.claude/CLAUDE.md` |
+>
+> 判断标准：**团队或下一台机器也需要知道的 → 进仓库；只是我个人的习惯 → 留给 auto memory 或全局 CLAUDE.md。**
+> 定期用 `/memory` 打开看一眼，删掉已经写成状态（"已完成""已设置"）的条目。
+
+---
+
 > 上个项目的 memory 文件是**这次复盘最有价值的素材来源** —— 它记下了当时的痛，
 > 而且是**在痛的当下**记的。
 >
@@ -78,7 +100,7 @@ metadata:
 
 ---
 
-## 种子记忆（新项目直接用）
+## 参考：旧版种子记忆（内容已搬进仓库，见上表）
 
 ### `feedback-verify-infra-live.md` ★ 最重要
 

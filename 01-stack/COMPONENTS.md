@@ -190,7 +190,7 @@ BusinessItem, JobPosting, InquiryType, NavItem, FooterColumn, BreadcrumbItem
 ## 新しいプロジェクトで使うとき
 
 ```bash
-cp -r 01-stack/starter/* <project>/
+cp -a 01-stack/starter/. <project>/
 cd <project> && npm install
 # 1. src/content/*.ts のダミーを実データに差し替え（型は変えない）
 # 2. globals.css の :root カラー / フォントを差し替え（@theme の写像はそのまま）
@@ -201,7 +201,7 @@ npm run check   # lint + typecheck + build が通ることを確認
 ```
 
 **セクションを足すとき**: `components/sections/` に 1 ファイル。単一 DOM ツリー。
-色・ウェイトは上のルールに従う（→ [03-harness/CLAUDE.md](../03-harness/CLAUDE.md) の表）。
+色・ウェイトは上のルールに従う（→ [starter/.claude/rules/ui.md](starter/.claude/rules/ui.md) の表）。
 
 ---
 

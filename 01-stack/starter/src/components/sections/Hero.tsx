@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 
 type HeroProps = {
-  /** トップのキャッチコピー。唯一の h1（font-black）。 */
+  /** トップのキャッチコピー。唯一の h1（font-bold）。 */
   catchCopy: string;
   subCopy?: string;
   imageSrc: string;
@@ -13,7 +13,7 @@ type HeroProps = {
 };
 
 /**
- * トップのキービジュアル。catchCopy が唯一の h1（font-black / text-display）。
+ * トップのキービジュアル。catchCopy が唯一の h1（font-bold / text-display）。
  * responsive: 単一DOM。SP は縦積み（テキスト→画像）、md で2カラム。
  */
 export function Hero({ catchCopy, subCopy, imageSrc, imageAlt, primaryCta, secondaryCta }: HeroProps) {
@@ -22,7 +22,7 @@ export function Hero({ catchCopy, subCopy, imageSrc, imageAlt, primaryCta, secon
       <Container className="py-[var(--space-section-y)]">
         <div className="grid grid-cols-1 items-center gap-10 md:grid-cols-2 md:gap-16">
           <div>
-            <h1 className="text-display font-black text-ink">{catchCopy}</h1>
+            <h1 className="text-display font-bold text-ink">{catchCopy}</h1>
             {subCopy ? <p className="mt-6 text-lead text-ink-soft">{subCopy}</p> : null}
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Button href={primaryCta.href} size="lg" withArrow>

@@ -15,7 +15,7 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
 
   return (
     <Container className="py-[var(--space-section-y)] text-center">
-      <h1 className="text-h1 font-black text-ink">エラーが発生しました</h1>
+      <h1 className="text-h1 font-bold text-ink">エラーが発生しました</h1>
       <p className="mt-4 text-ink-soft">
         一時的な問題が発生しました。時間をおいて再度お試しください。
       </p>

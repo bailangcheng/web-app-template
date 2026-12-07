@@ -25,7 +25,7 @@ export function PageHeader({ title, eyebrow, lead, breadcrumbs }: PageHeaderProp
           {eyebrow ? (
             <p className="font-display text-sm font-bold uppercase tracking-wide text-brand">{eyebrow}</p>
           ) : null}
-          <h1 className="mt-1 text-h1 font-black text-ink">{title}</h1>
+          <h1 className="mt-1 text-h1 font-bold text-ink">{title}</h1>
           {lead ? <p className="mt-4 max-w-[42rem] text-lead text-ink-soft">{lead}</p> : null}
         </div>
       </Container>

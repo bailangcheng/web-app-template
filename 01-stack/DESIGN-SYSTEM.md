@@ -4,7 +4,7 @@
 > 猜类名、擅自加字重、资源放错。
 >
 > ⚠️ **这一页的内容要复制进项目的 `CLAUDE.md`** —— agent 每个 session 都是全新的，
-> 不会记得"上次好像是这样的"。[03-harness/CLAUDE.md](../03-harness/CLAUDE.md) 有现成模板。
+> 不会记得"上次好像是这样的"。[starter/.claude/rules/ui.md](starter/.claude/rules/ui.md) 是现成的规则文件。
 
 ---
 

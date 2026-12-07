@@ -36,7 +36,8 @@
 
 - [ ] 上面那一页全部有答案了
 - [ ] **决策记录（ADR）建好了** —— 唯一值得提前写的文档（P-18）
-- [ ] harness 建好了：`CLAUDE.md`（项目专用）+ `AGENTS.md`（→ [03-harness/](../03-harness/)）
+- [ ] harness 建好了：starter 自带的 `CLAUDE.md` / `AGENTS.md` / `.claude/` 已按本项目填写（→ [03-harness/](../03-harness/)）
+- [ ] `/doctor prompt-audit` 跑过一次，没有前一个项目的残留
 - [ ] ★ **检查全局 `~/.claude/CLAUDE.md` 里没有上个项目的残留**（W-07、P-21）
 - [ ] `.gitignore` 里有 `.env.local`
 - [ ] **确认部署适配层和框架主版本兼容**（B-01）—— 大版本升级会击穿下游所有适配器
@@ -139,7 +140,7 @@
 - [ ] **为什么没早发现？** → 这一栏比根因更重要
   - 让 bug 隐形的那个机制是什么？**那个才是事故的本体**
 - [ ] 有没有**新的验证路径**要加进上面的清单？
-- [ ] 教训写进 harness / memory 了吗（→ [03-harness/memory/](../03-harness/memory/)）
+- [ ] 教训写进 harness 了吗：能用代码判定的进 hook / lint，其余进 `CLAUDE.md` 或 `.claude/rules/`（→ [03-harness/](../03-harness/)）
   - **不写下来 = 下个项目原样再犯**（B-02 就是这么来的：上个项目踩过、记过，换个项目照踩）
 
 ---

@@ -56,11 +56,12 @@ Figma Dev Mode → Claude Code + Figma MCP → 取参数/色值 → React(TS) �
 
 > **Figma 侧的组件化 = 代码侧的组件化。** 设计稿是散的，代码就会是散的。
 
-### 给 agent 的规则（→ CLAUDE.md）
-- **色/字体类名用之前查表**（→ [01-stack/DESIGN-SYSTEM.md](../01-stack/DESIGN-SYSTEM.md)）
-- **字重和设计稿完全一致 —— 禁止 +200**
+### 给 agent 的规则（→ starter 的 `.claude/rules/ui.md`，改 UI 文件时自动加载）
+- **色/字体类名用之前查 `globals.css` 的 `@theme inline`**（→ [01-stack/DESIGN-SYSTEM.md](../01-stack/DESIGN-SYSTEM.md)）
+- **字重和设计稿完全一致 —— 禁止 +200**（`check-edit` hook 会对 `font-black` 发出提示）
 - **SP/PC 两个块都改**
-- **引用资源前确认实际文件名**
+- **引用资源前确认实际文件名**（`check-edit` hook 会检查 `public/` 下是否存在）
+- 改完用 `/visual-check` 实际截 PC/SP 两张图，和设计稿对照
 
 ---
 
@@ -70,11 +71,12 @@ Figma Dev Mode → Claude Code + Figma MCP → 取参数/色值 → React(TS) �
 ```bash
 npm run check      # lint + typecheck + build（和 CI 一样的三件）
 ```
+然后在 Claude Code 里跑内置的 `/code-review`（PR 前）。会话结束或换人前跑 `/handoff`，把"现在到哪、下一步、未确认什么"写进 `docs/HANDOFF.md`。
 
 ### 分支
 - 小项目：`main` 直推也行
 - **但生产部署只能有一条路径**：`main` push → CI → 生产
-- ⚠️ **本地不要 `npm run cf:deploy`** —— 会读 `.env.local` 把 `localhost:3000` 烧进 canonical（实际发生过）
+- ⚠️ **本地不要 `npm run cf:deploy`** —— 会读 `.env.local` 把 `localhost:3000` 烧进 canonical（实际发生过）。starter 的 `guard-bash` hook 会直接拦下
 
 ### commit message
 写**为什么**，不只写**改了什么**。上个项目最有价值的两个 commit，body 里详细写了事故的成因 —— **那是事后唯一能找回原因的地方**。

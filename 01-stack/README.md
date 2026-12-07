@@ -29,15 +29,17 @@
 
 | 区分 | 采用 | 为什么 / 注意 |
 |------|------|--------------|
-| 框架 | **Next.js 16（App Router）** | React 19。⚠️ `next/font` 不能用（Turbopack 不兼容 → 500）|
-| 语言 | **TypeScript 5** | `tsc --noEmit` |
-| 样式 | **Tailwind CSS v4** | 不需要 `tailwind.config.js`。token 写在 `globals.css` 的 `@theme inline {}` |
+| 框架 | **Next.js 16.5（App Router）** | React 19.3。⚠️ `next/font/google` 不能用（→ 500，ESLint 已禁止）|
+| 语言 | **TypeScript 6.0** | `tsc --noEmit`。⚠️ TS 7（原生版）暂不升：`eslint-config-next` 要求 `<6.1` |
+| 样式 | **Tailwind CSS v4.3** | 不需要 `tailwind.config.js`。token 写在 `globals.css` 的 `@theme inline {}` |
 | 构建 | **Turbopack**（dev/CI）| ⚠️ 打 Cloudflare 包时**只能用 webpack**（见下）|
 | CMS | **托管型 CMS**（microCMS 等，仅服务端）| 未配置时回落 mock。⚠️ **失败绝不能回落 mock** |
 | 邮件 | **Resend** | `/api/inquiry`。⚠️ 域名认证前不能上线 |
 | 托管 | **Cloudflare Workers**（`@opennextjs/cloudflare`）| ⚠️ 部署命令有坑（见下）|
 | 缓存 | **R2**（增量缓存）| ⚠️ `dummy` 会撞免费版 CPU 上限 |
-| Lint | ESLint 9 + `eslint-config-next` | |
+| Lint | ESLint 10 + `eslint-config-next` | 加了 `next/font/google` 禁止规则 |
+| 运行时 | Node.js 24 | `package.json` 的 `engines`，CI 同版本 |
+| Agent harness | `CLAUDE.md` / `AGENTS.md` / `.claude/` | 随 starter 一起复制。原理见 [03-harness/](../03-harness/) |
 
 **没有测试运行器。** 这对这个规模是合理的 —— 但要清楚代价：**唯一直接操作生产的代码（CI YAML）也因此完全没有网**。上个项目 22 行 CI = 3 个发布故障，平均检测 25 天。→ [R-09](../04-reflection/INCIDENTS.md#r-09--唯一能碰生产的代码是唯一没有测试的代码)
 
@@ -48,7 +50,7 @@
 | 中小企业官网、几十个静态页 + 一个文章 CMS + 一个表单 | 需要登录/权限的应用 |
 | 客户要能自己改文章 | 需要全文搜索、复杂查询 |
 | 免费额度内跑得动 | 电商（→ 直接上 Shopify，别自建）|
-| 元请已经在用 Cloudflare/microCMS | 客户运维方只会 FTP/PHP 虚拟主机 ← **★ 先确认** |
+| 元请已经在用 Cloudflare/microCMS | 客户运维方只会 FTP/PHP 虚拟主机 ← **★ 先确认**（纯静态托管可行，见 [STATIC-EXPORT.md](STATIC-EXPORT.md)）|
 
 ---
 
@@ -116,7 +118,7 @@ buildCommand: "npx next build --webpack",   // 只有打包时用 webpack，本�
 
 ### 用法
 ```bash
-cp -r 01-stack/starter/* <project>/
+cp -a 01-stack/starter/. <project>/     # ⚠️ 不要用 starter/*：会漏掉 .claude/ .github/ .gitignore .env.example
 cd <project> && npm install && npm run check   # 确认能跑（27 页）
 # 然后：
 # 1. src/content/*.ts 的占位数据 → 实数据（类型不变）
