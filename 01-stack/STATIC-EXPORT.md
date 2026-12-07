@@ -31,6 +31,9 @@
 - 根 `/` 是静态页，用 `<meta http-equiv="refresh">` 跳到 `/ja/`（静态托管做不了按 Accept-Language 分流）
 - `<html lang>` 跟随 locale；每页输出 `hreflang` alternate；sitemap 里给每个 URL 写 `alternates.languages`
 - 语言切换链接指向**同一页面的另一语言**，不是回首页
+- `<html lang>` 要随语言变，所以每个语言用自己的根布局（`app/[locale]/layout.tsx`），`/` 用 `app/(root)/layout.tsx`。
+  这样没有单一的根布局，全站 404 要用 `app/global-not-found.tsx` + `experimental.globalNotFound: true`，否则 `out/404.html` 是 Next 的默认页
+- 实例：mission-design-lab-web（`src/i18n/config.ts` 的 `localePath()` / `switchLocalePath()`、`src/lib/metadata.ts` 的 hreflang）
 
 ## 验证
 
